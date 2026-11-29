@@ -1,0 +1,24 @@
+fileType: momentic/test/v2
+id: app-navigation
+name: App - sidebar navigation and header
+defaultEnv: local
+before:
+  - module: ../modules/new-user.module.yaml
+steps:
+  - checkPageContains: "{{ env.NEW_USER_EMAIL }}"
+  - click: Shop link in the sidebar
+  - waitForUrl: /app/shop
+  - assert: The Shop page heading is shown and the Shop sidebar link is highlighted as current
+  - click: Contact form link in the sidebar
+  - waitForUrl: /app/contact
+  - checkPageContains: Send a message
+  - click: Settings link in the sidebar
+  - waitForUrl: /app/settings
+  - checkPageContains: Delete data
+  - click: Tasks link in the sidebar
+  - waitForUrl: /app/tasks
+  - checkPageContains: Add task
+  - click: Settings link in the sidebar
+  - waitForUrl: /app/settings
+  - click: Momentic Demo App link in the header
+  - waitForUrl: /app/tasks

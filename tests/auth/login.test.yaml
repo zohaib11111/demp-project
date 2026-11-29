@@ -1,0 +1,32 @@
+fileType: momentic/test/v2
+id: auth-login
+name: Log in - validation, wrong password, success, log out
+defaultEnv: local
+before:
+  - navigate: /login
+steps:
+  - click: Log in button
+  - checkPageContains: Email is required.
+  - checkPageContains: Password is required.
+  - type:
+      text: "{{ env.TEST_USER_EMAIL }}"
+      into: Email input
+  - type:
+      text: Wrong-Password-999
+      into: Password input
+  - click: Log in button
+  - checkPageContains: Incorrect email or password.
+  - fill:
+      text: "{{ env.TEST_USER_PASSWORD }}"
+      into: Password input
+  - click: Log in button
+  - waitForUrl: /app/tasks
+  - checkPageContains: "{{ env.TEST_USER_EMAIL }}"
+  # Logged-in users are redirected away from /login
+  - navigate: /login
+  - waitForUrl: /app/tasks
+  - click: Log out button
+  - waitForUrl: /login
+  # Session is gone after logout
+  - navigate: /app/settings
+  - waitForUrl: /login

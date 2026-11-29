@@ -1,0 +1,41 @@
+fileType: momentic/test/v2
+id: app-contact
+name: Contact form - validation and send
+defaultEnv: local
+before:
+  - module: ../modules/new-user.module.yaml
+  - navigate: /app/contact
+steps:
+  - click: Send button
+  - checkPageContains: Name is required.
+  - checkPageContains: Email is required.
+  - checkPageContains: Choose a subject.
+  - checkPageContains: Message must be at least 20 characters.
+  - checkPageContains: You must agree before sending.
+  - type:
+      text: Jane Tester
+      into: Name input
+  - type:
+      text: jane@
+      into: Email input
+  - Select Bug report in the Subject dropdown
+  - type:
+      text: Too short
+      into: Message textarea
+  - click: Send button
+  - checkPageContains: Enter a valid email address.
+  - checkPageContains: Message must be at least 20 characters.
+  - checkPageContains: You must agree before sending.
+  - checkPageDoesNotContain: Name is required.
+  - checkPageDoesNotContain: Choose a subject.
+  # Valid submission
+  - fill:
+      text: jane@example.com
+      into: Email input
+  - fill:
+      text: The checkout button is hard to find on small screens.
+      into: Message textarea
+  - click: I agree checkbox
+  - click: Send button
+  - checkPageContains: Message sent
+  - assert: The contact form fields are empty, the Subject shows "Choose a subject" and I agree is unchecked

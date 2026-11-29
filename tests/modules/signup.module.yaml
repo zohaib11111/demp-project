@@ -1,0 +1,20 @@
+fileType: momentic/module/v2
+id: auth-signup-form
+name: signup
+parameters:
+  - name: email
+  - name: password
+  - name: confirmPassword
+steps:
+  - navigate: /signup
+  - checkPageContains: Sign up
+  - type:
+      text: "{{ env.email }}"
+      into: Email input
+  - type:
+      text: "{{ env.password }}"
+      into: Password input
+  - type:
+      text: "{{ env.confirmPassword }}"
+      into: Confirm password input
+  - click: Sign up button

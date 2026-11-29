@@ -1,0 +1,33 @@
+fileType: momentic/test/v2
+id: auth-signup-validation
+name: Sign up - form validation
+defaultEnv: local
+before:
+  - navigate: /signup
+steps:
+  # Empty submit
+  - click: Sign up button
+  - checkPageContains: Email is required.
+  - checkPageContains: Password must be at least 8 characters.
+  - checkPageContains: Confirm your password.
+  # Invalid email, short password, mismatched confirmation
+  - module:
+      path: ../modules/signup.module.yaml
+      inputs:
+        email: { string: not-an-email }
+        password: { string: short }
+        confirmPassword: { string: different }
+  - checkPageContains: Enter a valid email address.
+  - checkPageContains: Password must be at least 8 characters.
+  - checkPageContains: Passwords do not match.
+  # Valid fields, mismatched confirmation only
+  - module:
+      path: ../modules/signup.module.yaml
+      inputs:
+        email: { string: validation-check@example.com }
+        password: { string: Password-123 }
+        confirmPassword: { string: Password-456 }
+  - checkPageContains: Passwords do not match.
+  - checkPageDoesNotContain: Enter a valid email address.
+  - checkPageDoesNotContain: Password must be at least 8 characters.
+  - assert: The Sign up form is still shown and the user was not logged in

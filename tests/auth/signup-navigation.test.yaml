@@ -1,0 +1,12 @@
+fileType: momentic/test/v2
+id: auth-signup-navigation
+name: Sign up - links and logged-out route guard
+defaultEnv: local
+steps:
+  - navigate: /app/tasks
+  - waitForUrl: /login
+  - click: Sign up link
+  - waitForUrl: /signup
+  - checkPageContains: Already have an account?
+  - click: Log in link
+  - waitForUrl: /login

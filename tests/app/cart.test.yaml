@@ -1,0 +1,45 @@
+fileType: momentic/test/v2
+id: app-cart
+name: Shop - cart quantities, totals and 10% discount over $50
+defaultEnv: local
+before:
+  - module: ../modules/new-user.module.yaml
+  - navigate: /app/shop
+steps:
+  - checkPageContains: Your cart is empty.
+  - assert: The cart item count next to the Cart heading shows "0 items"
+  - assert: The Checkout button in the cart is disabled
+  # Single item
+  - click: Add Notebook to cart button
+  - assert: The cart item count next to the Cart heading shows "1 item"
+  - assert: The cart shows Notebook with quantity 1, Subtotal $4.50, Discount $0.00 and Total $4.50
+  - assert: The decrease quantity (-) button for Notebook is disabled
+  # Quantity up and down
+  - click: Increase quantity of Notebook button
+  - assert: The cart item count next to the Cart heading shows "2 items"
+  - assert: The cart shows Notebook with quantity 2 and a line total of $9.00
+  - click: Increase quantity of Notebook button
+  - assert: The cart item count next to the Cart heading shows "3 items"
+  - click: Decrease quantity of Notebook button
+  - assert: The cart item count next to the Cart heading shows "2 items"
+  # Adding the same product again increments its quantity
+  - click: Add Backpack to cart button
+  - assert: The cart item count next to the Cart heading shows "3 items"
+  - click: Add Backpack to cart button
+  - assert: The cart item count next to the Cart heading shows "4 items"
+  - click: Decrease quantity of Backpack button
+  - assert: The cart item count next to the Cart heading shows "3 items"
+  # $48.99 is under the $50 threshold
+  - assert: The cart Subtotal is $48.99, Discount is $0.00 and Total is $48.99
+  # $50.24 is over the threshold: 10% discount
+  - click: Add Pen to cart button
+  - assert: The cart item count next to the Cart heading shows "4 items"
+  - assert: The cart Subtotal is $50.24, Discount is -$5.02 and Total is $45.22
+  # Removing brings it back under
+  - click: Remove Pen from cart button
+  - assert: The cart item count next to the Cart heading shows "3 items"
+  - assert: The cart no longer lists Pen, and Subtotal is $48.99, Discount $0.00, Total $48.99
+  # Cart persists after reload
+  - refresh
+  - assert: The cart item count next to the Cart heading shows "3 items"
+  - assert: The cart lists Notebook with quantity 2 and Backpack with quantity 1, Total $48.99

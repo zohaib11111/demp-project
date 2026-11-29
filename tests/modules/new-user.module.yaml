@@ -1,0 +1,23 @@
+fileType: momentic/module/v2
+id: auth-new-user
+name: new-user
+# Signs up a brand-new user (empty tasks, cart and orders) and lands on /app/tasks.
+# Sets env.NEW_USER_EMAIL and env.NEW_USER_PASSWORD.
+steps:
+  - javascript:
+      code: |
+        const id = Date.now().toString(36) + faker.string.alphanumeric(6).toLowerCase();
+        setVariable("NEW_USER_EMAIL", `qa-${id}@example.com`);
+        setVariable("NEW_USER_PASSWORD", "Momentic-" + faker.string.alphanumeric(12));
+  - navigate: /signup
+  - type:
+      text: "{{ env.NEW_USER_EMAIL }}"
+      into: Email input
+  - type:
+      text: "{{ env.NEW_USER_PASSWORD }}"
+      into: Password input
+  - type:
+      text: "{{ env.NEW_USER_PASSWORD }}"
+      into: Confirm password input
+  - click: Sign up button
+  - waitForUrl: /app/tasks

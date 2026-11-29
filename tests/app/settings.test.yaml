@@ -1,0 +1,48 @@
+fileType: momentic/test/v2
+id: app-settings
+name: Settings - display name and delete all data
+defaultEnv: local
+before:
+  - module: ../modules/new-user.module.yaml
+  # Create some data to delete later
+  - type:
+      text: Task to delete
+      into: Title input in the Add task form
+  - click: Add task button
+  - assert: The task counter below the task list shows "1 task, 0 done"
+  - navigate: /app/shop
+  - click: Add Pen to cart button
+  - assert: The cart item count next to the Cart heading shows "1 item"
+  - navigate: /app/settings
+steps:
+  - checkPageContains: "{{ env.NEW_USER_EMAIL }}"
+  # Display name validation
+  - click: Save button in the Display name section
+  - checkPageContains: Display name is required.
+  - type:
+      text: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+      into: Display name input
+  - click: Save button in the Display name section
+  - checkPageContains: Display name must be 50 characters or less.
+  - fill:
+      text: QA Tester
+      into: Display name input
+  - click: Save button in the Display name section
+  - checkPageContains: Display name saved.
+  - refresh
+  - assert: The Display name input contains "QA Tester"
+  # Delete all data: cancel first
+  - click: Delete all my data button
+  - checkPageContains: Are you sure?
+  - click: Cancel button in the Delete data section
+  - checkPageDoesNotContain: Are you sure?
+  - click: Delete all my data button
+  - click: Yes, delete everything button
+  - checkPageContains: Your tasks, cart and orders have been deleted.
+  # Data is gone, display name is kept
+  - navigate: /app/tasks
+  - checkPageContains: No tasks yet.
+  - navigate: /app/shop
+  - checkPageContains: Your cart is empty.
+  - navigate: /app/settings
+  - assert: The Display name input still contains "QA Tester"
