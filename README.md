@@ -1,6 +1,6 @@
 # Momentic Demo App
 
-A small Next.js + Supabase sandbox app with a real auth flow, a task list, a cart and checkout, a contact form and a settings page. Used for end-to-end testing demos.
+A  Next.js + Supabase sandbox app with a real auth flow, a task list, a cart and checkout, a contact form and a settings page. Used for end-to-end testing demos.
 
 ## Setup
 
