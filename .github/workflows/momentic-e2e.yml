@@ -11,7 +11,9 @@ on:
 jobs:
   e2e:
     name: Momentic E2E
-    runs-on: ubuntu-latest
+    # Pinned to 24.04 instead of ubuntu-latest: "latest" is now Ubuntu 26.04, which Momentic's
+    # browser engine (Playwright) doesn't support yet, so the browser install fails there.
+    runs-on: ubuntu-24.04
     # Stop the job if it hangs, so it can't burn CI minutes forever.
     timeout-minutes: 20
 
@@ -56,6 +58,15 @@ jobs:
       - name: Install Chromium for Momentic
         run: npx --yes momentic install-browsers chromium
 
+      # Momentic needs FFmpeg to record test videos. Install it only if the runner image lacks it.
+      - name: Install FFmpeg for video recording
+        run: |
+          if ! command -v ffmpeg > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+
       # Reset the test user to a known state (password, display name, 3 tasks, empty cart),
       # so every run starts from the same data.
       - name: Reset test data
@@ -86,6 +97,7 @@ jobs:
       #   --output-dir     save screenshots, logs and results to test-results/
       #   -y               never stop to ask a question (CI has no one to answer)
       #   --reporter steps print one line per step, which reads well in CI logs
+      #   --video true     keep a video of every test, passed or failed (the default keeps failures only)
       #   --exclude        skip the password reset email test until Supabase has custom SMTP
       - name: Run Momentic tests
         run: >-
@@ -94,13 +106,16 @@ jobs:
           --output-dir test-results
           -y
           --reporter steps
+          --video true
           --exclude signup-password-reset-email
 
       # Send the results to the Momentic dashboard so you can replay runs there.
       # always() makes this run even when tests failed, which is when you need it most.
+      # --allow-empty: if an earlier step failed before any test ran, skip quietly instead of
+      # adding a second, misleading "results path does not exist" error.
       - name: Upload results to Momentic
         if: always()
-        run: npx --yes momentic results upload test-results
+        run: npx --yes momentic results upload test-results --allow-empty
 
       # Also keep the raw results as a downloadable zip on the GitHub run page for 7 days.
       - name: Save test results as a GitHub artifact
