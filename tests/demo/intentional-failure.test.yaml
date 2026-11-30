@@ -1,0 +1,14 @@
+fileType: momentic/test/v2
+id: demo-intentional-failure
+name: Demo - intentional failure (login page)
+defaultEnv: local
+before:
+  - navigate: /login
+steps:
+  # These steps pass
+  - click: Log in button
+  - checkPageContains: Email is required.
+  # INTENTIONAL FAILURE: this text does not exist on the login page
+  - checkPageContains: Welcome to the Admin Dashboard
+  # Never reached because the step above fails
+  - checkPageContains: Password is required.
